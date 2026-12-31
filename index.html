@@ -174,7 +174,7 @@ function render(d){
       '<div class="stat s"><b>'+c.substitute+'</b><span>Substitute</span></div>'+
       '<div class="stat a"><b>'+c.absent+'</b><span>Absent</span></div>'+
     '</div><div id="groups">'+
-      grp('p','Present',d.present)+grp('l','Late',d.late)+grp('s','Substitute',d.substitute)+
+      grp('p','Present',d.present)+grp('l','Late',d.late)+grp('s','Substitute',d.substitute)+grp('a','Absent',d.absent)+
     '</div>';
   return h;
 }
