@@ -2,29 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Admin — Prosperity Chapter</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
   :root{ --red:#CF2030; --red-d:#A5111F; --grey:#686870; --ink:#1a1d24; --muted:#6b7280; --line:#e6e8ec;
          --bg:#f4f5f7; --ok:#15803d; --okbg:#ecfdf3; --warn:#b45309; --warnbg:#fffbeb; --blue:#1d4ed8; --bluebg:#eff6ff; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 44px}
-  header{text-align:center;padding:16px 14px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
-  .logo{height:50px;object-fit:contain;display:block;margin:0 auto}
-  .title{font-size:16px;font-weight:700;color:var(--grey);margin-top:6px;letter-spacing:.5px;text-transform:uppercase}
+  .wrap{max-width:1060px;margin:0 auto;padding:18px 16px 44px}
+  header{text-align:center;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .logo{height:46px;object-fit:contain;display:block;margin:0 auto}
+  .title{font-size:15px;font-weight:700;color:var(--grey);margin-top:6px;letter-spacing:.6px;text-transform:uppercase}
   .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(16,24,40,.04);margin-top:16px}
+  #gate{max-width:440px;margin:16px auto}
   label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
   label:first-child{margin-top:0}
-  input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
   input:focus{outline:2px solid var(--red);border-color:var(--red)}
   .seg{display:flex;gap:8px}
   .seg button{flex:1;padding:11px;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
   .seg button.sel{border-color:var(--red);background:#fff0f1;color:var(--red-d)}
-  .btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:11px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  .btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:11px;background:var(--red);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
   .btn:disabled{opacity:.55;cursor:default}
+  .btn.small{width:auto;margin:0;padding:12px 16px;font-size:14px}
+  .btn.export{background:#15803d}
   .msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px;display:none}
   .msg.show{display:block}
   .msg.ok{background:var(--okbg);color:var(--ok);border:1px solid #bbf7d0}
@@ -32,29 +35,28 @@
   .hide{display:none}
   .toolbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
   .toolbar .fld{flex:1;min-width:150px}
-  .btn.small{width:auto;margin:0;padding:12px 16px;font-size:14px}
-  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
-  .btn.export{background:#15803d}
-  .row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
-  .stat{flex:1;min-width:84px;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fff}
-  .stat b{display:block;font-size:24px}
-  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-  .stat.p b{color:var(--ok)} .stat.l b{color:var(--warn)} .stat.s b{color:var(--blue)} .stat.a b{color:var(--red)}
-  .sub{font-size:13px;color:var(--muted);margin:2px 0 6px}
-  .grp{border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden;background:#fff}
-  .grp h3{margin:0;padding:11px 14px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .sub{font-size:13px;color:var(--muted);margin:14px 2px 0}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .stat{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fff}
+  .stat b{display:block;font-size:24px} .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stat.p b{color:var(--ok)} .stat.l b{color:var(--warn)} .stat.s b{color:var(--blue)} .stat.a b{color:var(--red)} .stat.t b{color:var(--ink)}
+  #groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+  .grp{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;max-height:420px}
+  .grp h3{margin:0;padding:11px 14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
   .grp.p h3{background:var(--okbg);color:var(--ok)} .grp.l h3{background:var(--warnbg);color:var(--warn)}
   .grp.s h3{background:var(--bluebg);color:var(--blue)} .grp.a h3{background:#fef2f2;color:var(--red-d)}
-  .grp h3 .n{font-size:13px;font-weight:700;background:#ffffffaa;border-radius:20px;padding:2px 10px}
-  .ln{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border-top:1px solid var(--line);font-size:14px}
-  .ln .r{color:var(--muted);font-size:12px}
-  .ln .idx{color:var(--muted);width:26px;flex:none}
-  .ln .nm{flex:1}
+  .grp h3 .n{font-size:13px;font-weight:700;background:#ffffffcc;border-radius:20px;padding:2px 10px}
+  .lst{overflow-y:auto}
+  .ln{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
+  .ln .idx{color:var(--muted);width:24px;flex:none;font-size:12px}
+  .ln .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ln .r{color:var(--muted);font-size:12px;flex:none}
   .empty{padding:12px 14px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
-  .who{text-align:center;margin-top:14px;font-size:12px;color:var(--muted)}
+  .who{text-align:center;margin-top:16px;font-size:12px;color:var(--muted)}
   .load{text-align:center;color:var(--muted);padding:24px;font-size:14px}
   .foot{text-align:center;margin-top:26px;font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
   .foot img{height:18px;object-fit:contain}
+  @media(max-width:560px){ .stats{grid-template-columns:repeat(2,1fr)} }
 </style>
 </head>
 <body>
@@ -64,7 +66,6 @@
     <div class="title">Admin Dashboard</div>
   </header>
 
-  <!-- LOGIN / REGISTER -->
   <div class="card" id="gate">
     <div class="seg" style="margin-bottom:4px">
       <button type="button" id="mLogin" class="sel" onclick="setMode('login')">Log in</button>
@@ -80,17 +81,13 @@
     </div>
     <button class="btn" id="authBtn" onclick="submitAuth()">Log in</button>
     <div class="msg" id="gateMsg"></div>
-    <div class="sub" style="margin-top:12px">Forgot your password? Your chapter admin can reset it from the sheet.</div>
+    <div class="sub">Forgot your password? Your chapter admin can reset it from the sheet.</div>
   </div>
 
-  <!-- DASHBOARD -->
   <div id="body" class="hide">
     <div class="card">
       <div class="toolbar">
-        <div class="fld">
-          <label for="date">Meeting date</label>
-          <input id="date" type="date">
-        </div>
+        <div class="fld"><label for="date">Meeting date</label><input id="date" type="date"></div>
         <button class="btn small" onclick="loadReport()">Load</button>
         <button class="btn small export" onclick="exportXlsx()">Export Excel</button>
       </div>
@@ -104,10 +101,9 @@
 
 <script>
 const CONFIG = { ENDPOINT: 'https://script.google.com/macros/s/AKfycbw_B2Z0W0YPao7LYCq735J_ZTLqA-cpznmThSWMUqYYsE2QkIaHBT9TuA5S6ToxlWU6/exec' };
-
 let mode='login', current=null;
 
-/* ---------- auth ---------- */
+/* auth */
 function msg(t,kind){ const g=document.getElementById('gateMsg'); if(!t){g.className='msg';g.textContent='';return;} g.className='msg show '+(kind||'err'); g.textContent=t; }
 function setMode(m){
   mode=m;
@@ -120,9 +116,9 @@ function setMode(m){
 }
 function enter(){
   const gate=document.getElementById('gate'), body=document.getElementById('body');
-  if(sessionStorage.getItem('bniTok')){
+  if(localStorage.getItem('bniTok')){
     gate.classList.add('hide'); body.classList.remove('hide');
-    document.getElementById('who').innerHTML='Logged in as <b>'+esc(sessionStorage.getItem('bniName')||'')+'</b> \u00b7 <a href="#" onclick="logout();return false" style="color:var(--muted)">Log out</a>';
+    document.getElementById('who').innerHTML='Logged in as <b>'+esc(localStorage.getItem('bniName')||'')+'</b> \u00b7 <a href="#" onclick="logout();return false" style="color:var(--muted)">Log out</a>';
     if(!document.getElementById('date').value) document.getElementById('date').value=new Date().toISOString().slice(0,10);
     loadReport();
   } else { gate.classList.remove('hide'); body.classList.add('hide'); }
@@ -140,23 +136,23 @@ async function submitAuth(){
     } else {
       const r=await fetch(CONFIG.ENDPOINT,{method:'POST',body:JSON.stringify({action:'login',name:name,password:pw})});
       const d=await r.json();
-      if(d.ok){ sessionStorage.setItem('bniTok',d.token); sessionStorage.setItem('bniName',d.name); enter(); }
+      if(d.ok){ localStorage.setItem('bniTok',d.token); localStorage.setItem('bniName',d.name); enter(); }
       else msg(d.message||'Could not log in.');
     }
   }catch(e){ msg('Connection error \u2014 try again.'); }
   finally{ btn.disabled=false; btn.textContent = mode==='register'?'Register':'Log in'; }
 }
-function logout(){ sessionStorage.removeItem('bniTok'); sessionStorage.removeItem('bniName'); document.getElementById('apass').value=''; enter(); }
+function logout(){ localStorage.removeItem('bniTok'); localStorage.removeItem('bniName'); document.getElementById('apass').value=''; enter(); }
 
-/* ---------- report ---------- */
+/* report */
 async function loadReport(){
   const date=document.getElementById('date').value, out=document.getElementById('out');
   if(!date){ out.innerHTML='<div class="load">Pick a date first.</div>'; return; }
   out.innerHTML='<div class="load">Loading\u2026</div>'; current=null;
   try{
-    const r=await fetch(CONFIG.ENDPOINT,{method:'POST',body:JSON.stringify({action:'adminReport',token:sessionStorage.getItem('bniTok')||'',date:date})});
+    const r=await fetch(CONFIG.ENDPOINT,{method:'POST',body:JSON.stringify({action:'adminReport',token:localStorage.getItem('bniTok')||'',date:date})});
     const d=await r.json();
-    if(d.error==='unauthorized'){ sessionStorage.removeItem('bniTok'); enter(); msg('Session expired \u2014 log in again.'); return; }
+    if(d.error==='unauthorized'){ localStorage.removeItem('bniTok'); enter(); msg('Session expired \u2014 log in again.'); return; }
     if(!d.ok){ out.innerHTML='<div class="load">'+(d.error||'No data.')+'</div>'; return; }
     current=d; out.innerHTML=render(d);
   }catch(e){ out.innerHTML='<div class="load">Connection error.</div>'; }
@@ -164,46 +160,74 @@ async function loadReport(){
 function render(d){
   const c=d.counts;
   let h='<div class="sub">'+prettyDate(d.date)+' \u00b7 '+c.pct+'% of '+c.total+' members attended</div>'+
-    '<div class="row">'+
+    '<div class="stats">'+
+      '<div class="stat t"><b>'+c.total+'</b><span>Members</span></div>'+
       '<div class="stat p"><b>'+c.present+'</b><span>Present</span></div>'+
       '<div class="stat l"><b>'+c.late+'</b><span>Late</span></div>'+
       '<div class="stat s"><b>'+c.substitute+'</b><span>Substitute</span></div>'+
       '<div class="stat a"><b>'+c.absent+'</b><span>Absent</span></div>'+
+    '</div><div id="groups">'+
+      grp('p','Present',d.present)+grp('l','Late',d.late)+grp('s','Substitute',d.substitute)+grp('a','Absent',d.absent)+
     '</div>';
-  h+=grp('p','Present', d.present);
-  h+=grp('l','Late', d.late);
-  h+=grp('s','Substitute', d.substitute);
-  h+=grp('a','Absent', d.absent);
   return h;
 }
 function grp(cls,label,arr){
-  let h='<div class="grp '+cls+'"><h3><span>'+label+'</span><span class="n">'+arr.length+'</span></h3>';
-  if(!arr.length){ h+='<div class="empty">None</div>'; }
+  let h='<div class="grp '+cls+'"><h3><span>'+label+'</span><span class="n">'+arr.length+'</span></h3><div class="lst">';
+  if(!arr.length) h+='<div class="empty">None</div>';
   else arr.forEach(function(x,i){
     h+='<div class="ln"><span class="idx">'+(i+1)+'</span><span class="nm">'+esc(x.name)+'</span>'+(x.remarks?'<span class="r">'+esc(x.remarks)+'</span>':'')+'</div>';
   });
-  return h+'</div>';
+  return h+'</div></div>';
 }
 
-/* ---------- excel export (3 tabs, your format) ---------- */
-function sheetAOA(date, rows){
-  var aoa=[['BNI Prosperity | '+prettyDate(date)], [rows.length+' members'], ['Sr. No.','Member Name','Status','Remarks']];
-  rows.forEach(function(x,i){ aoa.push([i+1, x.name, x.status, x.remarks||'']); });
-  var ws=XLSX.utils.aoa_to_sheet(aoa);
-  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:3}}];
-  ws['!cols']=[{wch:8},{wch:28},{wch:12},{wch:28}];
-  return ws;
-}
-function exportXlsx(){
+/* excel export (styled, 3 tabs) */
+async function exportXlsx(){
   if(!current){ alert('Load a date first.'); return; }
-  var wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, sheetAOA(current.date, current.all),        'All Members');
-  XLSX.utils.book_append_sheet(wb, sheetAOA(current.date, current.substitute), 'Substitutes');
-  XLSX.utils.book_append_sheet(wb, sheetAOA(current.date, current.absent),     'Absentees');
-  XLSX.writeFile(wb, 'BNI Attendance '+prettyDate(current.date)+'.xlsx');
+  if(typeof ExcelJS==='undefined'){ alert('Excel library still loading \u2014 try again in a moment.'); return; }
+  const wb=new ExcelJS.Workbook();
+  addSheet(wb,'All Members',current.all);
+  addSheet(wb,'Substitutes',current.substitute);
+  addSheet(wb,'Absentees',current.absent);
+  const buf=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='BNI Attendance '+prettyDate(current.date)+'.xlsx'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+}
+function addSheet(wb,name,rows){
+  const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:3}]});
+  ws.columns=[{width:9},{width:30},{width:13},{width:26}];
+  ws.mergeCells('A1:D1');
+  const t=ws.getCell('A1');
+  t.value='BNI Prosperity | '+prettyDate(current.date);
+  t.font={bold:true,size:13,color:{argb:'FFFFFFFF'}};
+  t.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF9C1C2E'}};
+  t.alignment={vertical:'middle'};
+  ws.getRow(1).height=26;
+  ws.getCell('A2').value=rows.length+' members';
+  ws.getCell('A2').font={bold:true,size:10};
+  const thin={style:'thin',color:{argb:'FFBFBFBF'}}, border={top:thin,left:thin,bottom:thin,right:thin};
+  const hr=ws.getRow(3);
+  ['Sr. No.','Member Name','Status','Remarks'].forEach(function(v,i){
+    const c=hr.getCell(i+1); c.value=v;
+    c.font={bold:true,color:{argb:'FFFFFFFF'}};
+    c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F4E79'}};
+    c.border=border;
+  });
+  hr.height=18;
+  rows.forEach(function(x,i){
+    const r=ws.getRow(4+i);
+    r.getCell(1).value=i+1; r.getCell(2).value=x.name; r.getCell(3).value=x.status; r.getCell(4).value=x.remarks||'';
+    const band=(i%2===0);
+    for(var c=1;c<=4;c++){
+      const cell=r.getCell(c); cell.border=border;
+      if(band) cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDCE9F5'}};
+    }
+    r.getCell(1).alignment={horizontal:'center'};
+  });
 }
 
-/* ---------- util ---------- */
+/* util */
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function prettyDate(s){ const p=String(s).split('-'); if(p.length!==3) return s;
   const mo=['January','February','March','April','May','June','July','August','September','October','November','December'];
