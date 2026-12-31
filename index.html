@@ -45,11 +45,16 @@
   .stat b{display:block;font-size:24px} .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
   .stat.p b{color:var(--ok)} .stat.l b{color:var(--warn)} .stat.s b{color:var(--blue)} .stat.a b{color:var(--red)} .stat.t b{color:var(--ink)}
   #groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
-  .grp{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column;max-height:420px}
-  .grp h3{margin:0;padding:11px 14px;font-size:14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0}
-  .grp.p h3{background:var(--okbg);color:var(--ok)} .grp.l h3{background:var(--warnbg);color:var(--warn)}
-  .grp.s h3{background:var(--bluebg);color:var(--blue)} .grp.a h3{background:#fef2f2;color:var(--red-d)}
-  .grp h3 .n{font-size:13px;font-weight:700;background:#ffffffcc;border-radius:20px;padding:2px 10px}
+  .grp{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .grp summary{margin:0;padding:11px 14px;font-size:14px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;user-select:none;position:sticky;top:0}
+  .grp summary::-webkit-details-marker{display:none}
+  .grp summary .lbl{flex:1}
+  .grp summary .chev{transition:transform .18s ease;font-size:18px;line-height:1;opacity:.6}
+  .grp[open] summary .chev{transform:rotate(90deg)}
+  .grp .lst{max-height:360px;overflow:auto}
+  .grp.p summary{background:var(--okbg);color:var(--ok)} .grp.l summary{background:var(--warnbg);color:var(--warn)}
+  .grp.s summary{background:var(--bluebg);color:var(--blue)} .grp.a summary{background:#fef2f2;color:var(--red-d)}
+  .grp summary .n{font-size:13px;font-weight:700;background:#ffffffcc;border-radius:20px;padding:2px 10px}
   .lst{overflow-y:auto}
   .ln{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font-size:14px}
   .ln .idx{color:var(--muted);width:24px;flex:none;font-size:12px}
@@ -179,12 +184,12 @@ function render(d){
   return h;
 }
 function grp(cls,label,arr){
-  let h='<div class="grp '+cls+'"><h3><span>'+label+'</span><span class="n">'+arr.length+'</span></h3><div class="lst">';
+  let h='<details class="grp '+cls+'"><summary><span class="lbl">'+label+'</span><span class="n">'+arr.length+'</span><span class="chev">\u203A</span></summary><div class="lst">';
   if(!arr.length) h+='<div class="empty">None</div>';
   else arr.forEach(function(x,i){
     h+='<div class="ln"><span class="idx">'+(i+1)+'</span><span class="nm">'+esc(x.name)+'</span>'+(x.remarks?'<span class="r">'+esc(x.remarks)+'</span>':'')+'</div>';
   });
-  return h+'</div></div>';
+  return h+'</div></details>';
 }
 
 /* excel export (styled, 3 tabs) */
