@@ -164,6 +164,7 @@ async function loadReport(){
   }catch(e){ out.innerHTML='<div class="load">Connection error.</div>'; }
 }
 function render(d){
+  if(!d.meeting) return '<div class="sub">'+prettyDate(d.date)+'</div><div class="load">No attendance recorded for this date — no meeting logged.</div>';
   const c=d.counts;
   let h='<div class="sub">'+prettyDate(d.date)+' \u00b7 '+c.pct+'% of '+c.total+' members attended</div>'+
     '<div class="stats">'+
